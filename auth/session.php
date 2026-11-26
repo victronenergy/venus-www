@@ -7,7 +7,7 @@
 error_reporting(0);
 
 define("PWD_FILE", "/data/conf/vncpassword.txt");
-define("RATELIMIT_FILE", "/tmp/test.json");
+define("RATELIMIT_FILE", "/run/php-fpm/ratelimit.json");
 define("MAX_LOGIN_ATTEMPTS", 10);
 define("MAX_LOCK_LEVEL", 6);
 define("LOCKOUT_TIME", (2 * 60));
@@ -53,6 +53,8 @@ class LockedOutInfo implements JsonSerializable {
 	public $lockedout_till;
 	public $stamp;
 
+	public static $ratelimit_file = RATELIMIT_FILE;
+
 	// note: use load instead, a flock will be held till close is called or
 	// the object is destructed.
 	private function __construct($fh, mixed $data = [])
@@ -94,7 +96,7 @@ class LockedOutInfo implements JsonSerializable {
 
 	public static function load(): LockedOutInfo
 	{
-		$fh = fopen(RATELIMIT_FILE, "c+");
+		$fh = fopen(self::$ratelimit_file, "c+");
 
 		if ($fh  === false) {
 			http_response_code(500); // Internal Server Error

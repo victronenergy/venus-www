@@ -8,6 +8,8 @@ define("PWD_HASH", '$2a$08$Wx.0KRjfWhKxWhfhWx.0KO/kf0mdv9ELH7h2pYPwMlV3NoW9MmCUe
 define("VALID_PASSWD", "00000000");
 define("INVALID_PASSWD", "xxxxxxxxx");
 
+define("TEST_RATELIMIT_FILE", "ratelimit.json");
+
 class Test {
 	public function assert($msg) {
 		$name = get_class($this);
@@ -31,7 +33,7 @@ class TestVenusAuthenticate extends Test
 {
 	public function run()
 	{
-		@unlink(RATELIMIT_FILE);
+		@unlink(TEST_RATELIMIT_FILE);
 
 		if (venus_authenticate(VALID_PASSWD, $info) != VenusAuthStatus::Allowed)
 			$this->assert("valid password is not allowed to login");
@@ -55,7 +57,7 @@ class TestLockedOut extends Test
 {
 	public function run()
 	{
-		@unlink(RATELIMIT_FILE);
+		@unlink(TEST_RATELIMIT_FILE);
 
 		$info = LockedOutInfo::load();
 
@@ -102,6 +104,8 @@ class TestLockedOut extends Test
 	}
 }
 
+LockedOutInfo::$ratelimit_file = TEST_RATELIMIT_FILE;
+
 $fh = fopen(PWD_FILE, "w");
 if ($fh === false) {
 	print("can't open password file");
@@ -128,6 +132,8 @@ foreach ($tests as $test) {
 		$failed++;
 	}
 }
+
+@unlink(TEST_RATELIMIT_FILE);
 
 if ($failed !== 0)
 	exit(1)
