@@ -381,7 +381,16 @@ function verify_sha256_hash(string $provided_token, string $stored_string): bool
 
 function venus_authenticate_ble_token(?string $token_name, ?string $password): VenusAuthStatus
 {
+	$configured = file_exists(PWD_FILE);
+	if (!$configured)
+		return VenusAuthStatus::NotConfigured;
+
 	$hash = @file_get_contents(PWD_FILE);
+	if ($hash === false) {
+		http_response_code(500); // Internal Server Error
+		exit();
+	}
+
 	if (trim($hash) === "")
 		return VenusAuthStatus::AllowedUnsecured;
 
